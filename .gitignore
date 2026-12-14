@@ -1,0 +1,17 @@
+# Instalador da AWS CLI
+aws/
+awscliv2.zip
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+
+# Chaves e credenciais
+*.pem
+*.key
+.aws/
+__pycache__/

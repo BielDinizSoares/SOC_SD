@@ -1,0 +1,55 @@
+<group name="zeek,">
+
+  <rule id="100200" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="ts">\.+</field>
+    <location>/opt/zeek/logs/</location>
+    <description>Zeek: evento de rede</description>
+  </rule>
+
+  <rule id="100201" level="3">
+    <if_sid>100200</if_sid>
+    <location>dns.log</location>
+    <description>Zeek DNS: $(query)</description>
+  </rule>
+
+  <rule id="100202" level="12">
+    <if_sid>100201</if_sid>
+    <list field="query" lookup="match_key">etc/lists/dominios-maliciosos</list>
+    <description>Zeek DNS: consulta a dominio malicioso $(query)</description>
+    <group>ioc,</group>
+  </rule>
+
+  <rule id="100203" level="3">
+    <if_sid>100200</if_sid>
+    <location>http.log</location>
+    <description>Zeek HTTP: $(host)$(uri)</description>
+  </rule>
+
+  <rule id="100204" level="12">
+    <if_sid>100203</if_sid>
+    <list field="host" lookup="match_key">etc/lists/dominios-maliciosos</list>
+    <description>Zeek HTTP: acesso a dominio malicioso $(host)</description>
+    <group>ioc,</group>
+  </rule>
+
+  <rule id="100205" level="3">
+    <if_sid>100200</if_sid>
+    <location>ssl.log</location>
+    <description>Zeek TLS: $(server_name)</description>
+  </rule>
+
+  <rule id="100206" level="12">
+    <if_sid>100205</if_sid>
+    <list field="server_name" lookup="match_key">etc/lists/dominios-maliciosos</list>
+    <description>Zeek TLS: conexao cifrada com dominio malicioso $(server_name)</description>
+    <group>ioc,</group>
+  </rule>
+
+  <rule id="100207" level="10">
+    <if_sid>100200</if_sid>
+    <location>notice.log</location>
+    <description>Zeek notice: $(note) - $(msg)</description>
+  </rule>
+
+</group>
