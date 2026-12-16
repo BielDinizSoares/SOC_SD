@@ -9,9 +9,13 @@ SRC=/tmp/integracao
 install -m 750 -o root -g wazuh $SRC/custom-thehive $SRC/custom-thehive.py /var/ossec/integrations/
 install -m 660 -o wazuh -g wazuh $SRC/zeek_rules.xml /var/ossec/etc/rules/zeek_rules.xml
 install -m 660 -o wazuh -g wazuh $SRC/dominios-maliciosos /var/ossec/etc/lists/dominios-maliciosos
+install -m 660 -o wazuh -g wazuh $SRC/hashes-maliciosos /var/ossec/etc/lists/hashes-maliciosos
 
 grep -q 'lists/dominios-maliciosos' $CONF ||
   sed -i '0,/<\/ruleset>/s||  <list>etc/lists/dominios-maliciosos</list>\n  </ruleset>|' $CONF
+
+grep -q 'lists/hashes-maliciosos' $CONF ||
+  sed -i '0,/<\/ruleset>/s||  <list>etc/lists/hashes-maliciosos</list>\n  </ruleset>|' $CONF
 
 sed -i '/<!-- thehive -->/,/<!-- \/thehive -->/d' $CONF
 if [ -n "$API_KEY" ]; then

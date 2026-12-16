@@ -52,4 +52,33 @@
     <description>Zeek notice: $(note) - $(msg)</description>
   </rule>
 
+  <rule id="100210" level="3">
+    <if_sid>100200</if_sid>
+    <location>conn.log</location>
+    <field name="conn_state">^REJ$|^S0$|^RSTOS0$|^RSTRH$|^SH$</field>
+    <description>Zeek conn: conexao recusada ou sem resposta</description>
+  </rule>
+
+  <rule id="100211" level="12" frequency="20" timeframe="15" ignore="300">
+    <if_matched_sid>100210</if_matched_sid>
+    <same_field>id.orig_h</same_field>
+    <description>Zeek: possivel varredura de portas (scan nmap)</description>
+    <group>recon,attack,ioc,</group>
+    <mitre>
+      <id>T1046</id>
+      <id>T1595</id>
+    </mitre>
+  </rule>
+
+  <rule id="100220" level="12">
+    <if_sid>100200</if_sid>
+    <location>files.log</location>
+    <list field="sha256" lookup="match_key">etc/lists/hashes-maliciosos</list>
+    <description>Zeek files: download de arquivo malicioso (hash conhecido)</description>
+    <group>malware,ioc,attack,</group>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
 </group>

@@ -26,11 +26,12 @@ def achatar(d, prefixo=""):
     return plano
 
 
-def ip_publico(valor):
+def tags_ip(valor):
     try:
-        return ipaddress.ip_address(valor).is_global
+        ip = ipaddress.ip_address(valor)
     except ValueError:
-        return False
+        return None
+    return [] if ip.is_global else ["privado"]
 
 
 def observaveis(dados):
@@ -42,10 +43,14 @@ def observaveis(dados):
                 valor = str(valor) if valor else ""
                 if not valor or (tipo, valor) in vistos:
                     continue
-                if tipo == "ip" and not ip_publico(valor):
-                    continue
+                tags = [campo]
+                if tipo == "ip":
+                    extra = tags_ip(valor)
+                    if extra is None:
+                        continue
+                    tags += extra
                 vistos.add((tipo, valor))
-                saida.append({"dataType": tipo, "data": valor, "tags": [campo]})
+                saida.append({"dataType": tipo, "data": valor, "tags": tags})
     return saida
 
 
